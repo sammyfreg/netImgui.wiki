@@ -15,6 +15,8 @@
    * Allows data exchange between the **netImgui server** and your application using socket connection.
    * '*NetImgui_NetworkWin32.cpp*' can be used as a reference.
 
+**Note :** All memory allocations done by **netImgui** client code, will use the **Dear ImGui** assigned allocator.
+
 ### Changes to codebase
 Very few changes needed when displaying same local **Dear ImGui** content on the remote **netImgui server**. 
 
