@@ -47,26 +47,37 @@ Very few changes needed when displaying same local **Dear ImGui** content on the
 
    * ***Note 2:*** These two functions can help keeping the logic clean, when Imgui menus should only be displayed either locally or remotely, but not both.
 ```cpp
+//=================================================================================================
+// Helper function to start a new Imgui frame.
+// Can be used when Imgui Content is only displayed locally or remotely, but not both
+//
+//! @return : True when we started a new ImGui frame and drawing should be done.
+//=================================================================================================
 bool Imgui_NewFrame()
 {
-	if( NetImgui::IsConnected() )
-	{
-		return NetImgui::NewFrame();
-	}
-	ImGui::NewFrame();
-	return true;
+    if( NetImgui::IsConnected() )
+    {
+        return NetImgui::NewFrame();
+    }
+    ImGui::NewFrame();
+    return true;
 }
 
-void Imgui_EndFrame()
+//=================================================================================================
+// Helper function to end a new Imgui frame.
+// Can be used when Imgui Content is only displayed locally or remotely, but not both
+//
+//! @return : True when a local ImGui render has completed, and should be displayed onscreen
+//=================================================================================================
+bool Imgui_EndFrame()
 {
-	if( NetImgui::IsRemoteDraw() )
-	{
-		NetImgui::EndFrame();
-	}
-	else
-	{
-		ImGui::Render();
-	}
+    if( NetImgui::IsRemoteDraw() )
+    {
+        NetImgui::EndFrame();
+        return false;
+    }	
+    ImGui::Render();
+    return true;	
 }
 ```
    * ***Note 3:*** `NetImgui::IsRemoteDraw()` can be used to customize the content when drawing ImGui menus.
