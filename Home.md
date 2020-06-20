@@ -20,7 +20,9 @@
 ### Changes to codebase
 Very few changes needed when displaying same local **Dear ImGui** content on the remote **netImgui server**. 
 
-**Note :** '*vs2019_netImgui_Sample.sln*' offers a good example of integrating **netImgui** to a codebase, '*SampleClient.cpp*' source file in particular.
+**Note 1:** '*vs2019_netImgui_Sample.sln*' offers a good example of integrating **netImgui** to a codebase, '*SampleClient.cpp*' source file in particular. 
+
+**Note 2:** The file '*ServerInfoTab.cpp*' in the **netImgui** Server application, also offer a good self-contained example of **netImgui** client code integration.
 
 ##### 1. [Init] 
    * In your program startup, add a call to : `NetImgui::Startup()`
