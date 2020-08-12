@@ -8,10 +8,10 @@
    * **Note :** When only targetting Windows OS, the **netImgui** compiled libraries can be used for linking instead
 
 ### Integration
-1. Edit '*NetImgui_Api.h*' with the valid path to **Dear ImGui** header file : `#include <imgui.h>`. 
+1. Edit '*NetImgui_Config.h*' with the valid path to **Dear ImGui** header file : `#include <imgui.h>`. 
    * **Note :** Your project should now compile on Windows
 
-1. On platforms other than Windows, functions declared in '*NetImgui_Network.h*' need to be implemented.
+1. On platforms with no support for Winsocks or POSIX, functions declared in '*NetImgui_Network.h*' needs to be implemented.
    * Allows data exchange between the **netImgui server** and your application using socket connection.
    * '*NetImgui_NetworkWin32.cpp*' can be used as a reference.
 
@@ -28,22 +28,24 @@ Very few changes needed when displaying same local **Dear ImGui** content on the
    * In your program startup, add a call to : `NetImgui::Startup()`
 
 ##### 2. [Connect] 
-   * In your program startup (or potentially elsewhere), add a call to : `NetImgui::Connect(...)`
+   * In your program startup (or potentially elsewhere), add a call to : `NetImgui::ConnectToApp(...)` or `NetImgui::ConnectFromApp(...)`
  
-   * ***Note 1:*** When connecting, a client name and the IP/Port address of the **netImgui server** application needs to be specified. This will start a new communication thread using `std::thread` by default, but a custom threading implementation can be used when providing a callback function.
+   * ***Note 1:*** Connection can be initiated from either the Server or Client, it is up to the integrater to decide if they prefer for the Server to attempt connection on a waiting client or the reverse.
 
-   * ***Note 2:*** The status of connection can be determined with : `NetImgui::IsConnected()`
+   * ***Note 2:*** When initializing a connection, a new communication thread will be created using `std::thread` by default. A custom threading implementation can be used instead, when providing a callback function to connection function.
+
+   * ***Note 3:*** The status of connection can be determined with : `NetImgui::IsConnected()` and `NetImgui::IsConnectionPending()`
 
 ##### 3. [Send Texture] 
- Upon creation of the **Dear ImGui** Font texture, **netImgui** also need to be made aware of it, with a call to : `NetImgui::SendDataTexture(...)`
+ Upon creation of the **Dear ImGui** Font texture, **netImgui** also needs to be made aware of it. Use `NetImgui::SendDataTexture(...)`
 
    * ***Note 1:*** When using other textures in your **Dear ImGui** menus, also send them to **netImgui server**.
 
-   * ***Note 2:*** Updating the textures can be done before establishing a connection to the **netImgui server**.
+   * ***Note 2:*** Updating the textures can either be done before or after establishing a connection to the **netImgui server**.
 
 
 ##### 4. [Step Draw] 
- In you codebase and **netImgui** is connected, replace calls to `ImGui::NewFrame()` with `NetImgui::NewFrame()` and `ImGui::Render()` with `NetImGui::EndFrame()`.
+When **netImgui** is connected, replace calls to `ImGui::NewFrame()` with `NetImgui::NewFrame()` and `ImGui::Render()` with `NetImGui::EndFrame()`  in you codebase.
 
    * ***Note 1:*** '*NetImgui::NewFrame()*' will return false when not waiting for a new frame, in which case, all Imgui drawing should be skipped. If this requires too much code change, you can instead call '*ImGui::NewFrame() / ImGui::Render()*' normally and ignore the results.
 
