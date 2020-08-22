@@ -1,11 +1,9 @@
 # Integration
 ### Setup
-1. Copy the sources files in `.\netImgui\Code\Client\` to your codebase and add them to your build process. 
+1. Copy the sources files in `.\Code\Client\` to your codebase and add them to your build process. 
    * **Note :** When only targetting Windows OS, the **netImgui** compiled libraries can be used for linking instead
-1. _(Optional)_ Generate the solutions with `netImgui\Build\GenerateProject.bat`. 
-   * **Note :** Outputed to '*.\netImgui\Build\_projects\*'
-1. _(Optional)_ Open the solution `vs2019_netImgui_Server.sln` and build the **netImgui server** application. 
-   * **Note :** Outputed to '*netImgui\Build\_bin\*'
+1. _(Optional)_ Generate the solutions with `.\Build\GenerateProject.bat` after downloading the sources from the ***netImgui*** Git depot. 
+   * **Note :** Outputed to '.\Build\_projects\*'
 
 ### Integration
 1. Edit '*NetImgui_Config.h*' with the valid path to **Dear ImGui** header file : `#include <imgui.h>`. 
@@ -15,14 +13,12 @@
    * Allows data exchange between the **netImgui server** and your application using socket connection.
    * '*NetImgui_NetworkWin32.cpp*' can be used as a reference.
 
-**Note :** All memory allocations done by **netImgui** client code are using the allocator assigned to **Dear ImGui**.
+**Note :** All memory allocations done by **netImgui** client code are done using the **Dear ImGui** allocator.
 
 ### Changes to codebase
 Very few changes needed when displaying same local **Dear ImGui** content on the remote **netImgui server**. 
 
-**Note 1:** '*vs2019_netImgui_Sample.sln*' offers a good example of integrating **netImgui** to a codebase, '*SampleClient.cpp*' source file in particular. 
-
-**Note 2:** The file '*ServerInfoTab.cpp*' in the **netImgui** Server application, also offer a good self-contained example of **netImgui** client code integration.
+**Note 1:** '*vs2019_netImgui_Sample.sln*' offers a good example of integrating **netImgui** to a codebase, '*SampleBasic.cpp*' source file in particular. 
 
 ##### 1. [Init] 
    * In your program startup, add a call to : `NetImgui::Startup()`
@@ -45,53 +41,14 @@ Very few changes needed when displaying same local **Dear ImGui** content on the
 
 
 ##### 4. [Step Draw] 
-When **netImgui** is connected, replace calls to these 2 functions in you codebase :
+In your codebase, replace calls to these functions :
    * `ImGui::NewFrame()` with `NetImgui::NewFrame()` 
-   * `ImGui::Render()` with `NetImGui::EndFrame()`  .
-   * ***Note 1:*** These two functions can help keeping the logic clean, when Imgui menus should only be displayed either locally or remotely, but not both.
-```cpp
-//=================================================================================================
-// Helper function to start a new Imgui frame.
-// Can be used when Imgui Content is only displayed locally or remotely, but not both
-//
-//! @return : True when we started a new ImGui frame and drawing should be done.
-//=================================================================================================
-bool Imgui_NewFrame()
-{
-    if( NetImgui::IsConnected() )
-    {
-        return NetImgui::NewFrame();
-    }
-    ImGui::NewFrame();
-    return true;
-}
+   * `ImGui::Render()` / `ImGui::EndFrame()`  with `NetImGui::EndFrame()`  .
+   * ***Note 1 (Important):*** When remote drawing, we don't need to update the Dear ImGui content evert frame. If your UI drawing code can easily handle skipping drawing a frame, you can let `NetImgui::NewFrame()` know and it will returns false it doesn't need to be refreshed. You can also rely on `NetImgui::IsDrawing()` to know if we are expecting to draw at the moment.
 
-//=================================================================================================
-// Helper function to end a new Imgui frame.
-// Can be used when Imgui Content is only displayed locally or remotely, but not both
-//
-//! @return : True when a local ImGui render has completed, and should be displayed onscreen
-//=================================================================================================
-bool Imgui_EndFrame()
-{
-    if( NetImgui::IsRemoteDraw() )
-    {
-        NetImgui::EndFrame();
-        return false;
-    }	
-    ImGui::Render();
-    return true;	
-}
-```
-   * ***Note 2 (Important):*** `NetImgui::NewFrame()` returns false when there is no need to refresh the UI. In which case, ***ImGui*** is not configured to received drawing commands menu drawing should be skipped using the test : 
+   * ***Note 2:*** `NetImgui::IsDrawingRemote()` can be used to customize the content when drawing ImGui menus.
 
-`if( NetImgui::IsConnected() && !NetImgui::IsRemoteDraw() ) return;`. 
-
-If this requires too much changes to your codebase, `ImGui::NewFrame()` / `ImGui::Render()` can be called instead, and just ignore the resulting rendering.
-
-   * ***Note 3:*** `NetImgui::IsRemoteDraw()` can be used to customize the content when drawing ImGui menus.
-
-   * ***Note 4:*** It is possible to both have content displayed on the **netImgui server** application and some different content in your own application, simultaneously.
+   * ***Note 3:*** It is possible to have content displayed on the remote **netImgui server** application and locally simultaneously, with distinct content on both output. The Sample _SampleDualUI_ has more information.
 
 #### 5. [Step Shutdown]
  In your program shutdown, add a call to : `NetImgui::Shutdown()`
