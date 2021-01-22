@@ -1,4 +1,13 @@
-# Release notes
+### To do
+- Support of additional texture formats
+- Commands to assign custom backgrounds
+- Handle Linear/sRGB vertex color format
+- Add logging information in netImgui server application
+- Profile and optimize performances
+- Add new **Dear ImGui** multi windows support (docking branch)
+- ~~Bugfix : netImgui Server application unable to start when post configured for listening can't be opened. Need to manually edit `netImgui.cfg` with a valid port.~~
+- ~~Add copy/paste support~~
+- ~~Networking: Add support of client accepting connection from netImgui App~~
 
 ### Version 1.3
 (2021/01/22)
@@ -16,7 +25,7 @@
     - Can display multiple connected client's windows at the same time, and they can be docked / moved around as user sees fit.
     - Can now specify a display refresh rate for the connected clients.
   - Single header include support. 
-    - For user wanting to minimize changes to their project, it is now possible to only include `NetImgui_Api.h` after declaring the define `NETIMGUI_IMPLEMENTATION`, and all needed source files will also be included for compilation.
+    - For user wanting to minimize changes to their project, it is now possible to only include `NetImgui_Api.h` after declaring the define `NETIMGUI_IMPLEMENTATION`, and all needed source files will also be added for compilation.
   
 ### Version 1.2
 (2020/08/22)
