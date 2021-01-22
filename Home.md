@@ -55,10 +55,9 @@ In your codebase, replace calls to these functions :
    - A missing Font texture is the most likely cause.
    - Either avoid releasing the **Dear Imgui's** Font data by not calling `ImGui::GetIO().Fonts->ClearTexData()`.
    - Or manually send the texture before releasing the Font data :
-
-      ```
+```c++
 unsigned char* pixels(nullptr);
 int width(0), height(0);
 ImGui::GetIO().Fonts->GetTexDataAsAlpha8(&pixels, &width, &height);
-   NetImgui::SendDataTexture(ImGui::GetIO().Fonts->TexID, pixels, static_cast<uint16_t>(width), static_cast<uint16_t>(height), NetImgui::eTexFormat::kTexFmtA8);
+NetImgui::SendDataTexture(ImGui::GetIO().Fonts->TexID, pixels, static_cast<uint16_t>(width), static_cast<uint16_t>(height), NetImgui::eTexFormat::kTexFmtA8);
 ```
