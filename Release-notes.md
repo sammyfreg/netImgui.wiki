@@ -9,6 +9,22 @@
 - ~~Add copy/paste support~~
 - ~~Networking: Add support of client accepting connection from netImgui App~~
 
+### Version 1.4
+(2021/03/13)
+- **API Changes**
+  - Added ``SetBackground(...)`` letting user configure the client window background appearance
+    - The new sample **SampleBackground** demonstrate its usage.
+  - Removed support of empty API functions when ``NETIMGUI_ENABLED`` is false
+    - Keeps **NetImgui** client code clutter to minimum.
+- **New**  
+  - Auto interception of **Dear ImGui** `ImGui::NewFrame()` / `ImGui::Render()`
+    - Using **Dear ImGui 1.81's** *Callbacks* support, replacing theses Dear ImGui functions call with `NetImgui::NewFrame()` / `NetImgui::EndFrame()` can now be avoided
+    - This means less changes to existing codebase wanting to use **NetImgui**, only requiring a single call to :
+      - `Startup`
+      - `Shutdown`
+      - `ConnectToApp` or `ConnectFromApp`
+    - However, calling directly `NetImgui::NewFrame()` / `NetImgui::EndFrame()` has the additional benefit of being able to skip drawing when not needed
+
 ### Version 1.3
 (2021/01/22)
 - **API Changes**
