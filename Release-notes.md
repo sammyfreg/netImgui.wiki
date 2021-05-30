@@ -9,6 +9,15 @@
 - ~~Add copy/paste support~~
 - ~~Networking: Add support of client accepting connection from netImgui App~~
 
+### Version 1.5
+(2021/05/30)
+- **API Changes**
+  - None
+- **Other Changes**
+  - Mostly some small bug fixes
+  - Reduced **NetImgui server** CPU/GPU usage
+  - Better handling of **NetImgui server's** window move between 4K and lower resolution monitors
+
 ### Version 1.4
 (2021/03/13)
 - **API Changes**
