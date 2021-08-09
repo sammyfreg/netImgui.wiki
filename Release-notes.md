@@ -9,6 +9,15 @@
 - ~~Add copy/paste support~~
 - ~~Networking: Add support of client accepting connection from netImgui App~~
 
+### Version 1.6
+(2021/08/09)
+- **API Changes**
+  - None
+- **Other Changes**
+  - Mostly some small bug fixes
+  - Fixed issue with keyboard input
+  - Fixed 16/32bits index handling (NetImgui Server app now handle both case without recompiling)
+ 
 ### Version 1.5
 (2021/05/30)
 - **API Changes**
