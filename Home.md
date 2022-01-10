@@ -1,24 +1,26 @@
 # Integration
 ### Setup
 1. Copy the sources files in `.\Code\Client\` to your codebase and add them to your build process. 
-1. _(Optional)_ Generate the solutions with `.\Build\GenerateProject.bat` after downloading the sources from the ***NetImgui*** Git depot. 
-   * **Note :** Outputed to `.\Build\projects\`
+1. _(Optional)_ Generate the code projects.
+   * Gives access to compiling your own NetImgui Server Application and various Samples.
+   * Call `.\Build\GenerateProject.bat` after downloading the sources from the ***NetImgui*** Git depot.
+   * **Note :** Outputed to `.\Build\projects\` and generate multiple solution for multiple Visual Studios versions.
 
 ### Integration
-1. Edit '*NetImgui_Config.h*' with the valid path to your **Dear ImGui** header file : `#include <imgui.h>`.
+1. Edit `NetImgui_Config.h` with the valid path to your **Dear ImGui** header files : `imgui.h` / `imgui_internal.h`.
    * **Note :** Your project should now compile
 
-1. On platforms without support for either Winsocks or POSIX, the functions declared in '*NetImgui_Network.h*' needs to be implemented.
+1. On platforms without support for either **Winsocks** or **POSIX** or **Unreal 4**, the functions declared in `NetImgui_Network.h` needs to be implemented.
    * Allows data exchange between the **NetImgui server** and your application using socket connection.
    * '*NetImgui_NetworkWin32.cpp*' can be used as a reference.
 
 **Note :** Every memory allocations done by **NetImgui Client** code are using the **Dear ImGui** allocator.
-**Note :** For user wanting to minimize changes to their project, by adding `#define NETIMGUI_IMPLEMENTATION` once, before `#include NetImgui_Api.h`, all needed source files will also be added for compilation.
+**Note :** For user wanting to minimize changes to their project, by adding `#define NETIMGUI_IMPLEMENTATION` once, before `#include NetImgui_Api.h`, all needed source files will also be pulled into the current source file, for compilation.
 
 ### Changes to codebase
 Very few changes needed when displaying same local **Dear ImGui** content on the remote **NetImgui server**. 
 
-**Note 1:** '*vs2019_netImgui_Sample.sln*' offers a good example of integrating **NetImgui** to a codebase, '*SampleBasic.cpp*' source file in particular.
+**Note 1:** `vs20XX_netImgui_Sample.sln` offers a good example of integrating **NetImgui** to a codebase, '*SampleBasic.cpp*' source file in particular.
 
 ##### 1. [Init] 
    * In your program startup, add a call to : `NetImgui::Startup()`
@@ -28,20 +30,26 @@ Very few changes needed when displaying same local **Dear ImGui** content on the
  
    * ***Note 1:*** Connection can be initiated from either the Server _(ConnectFromApp)_ or Client _(ConnectToApp)_, it is up to the integrater to decide which one they prefer.
 
-   * ***Note 2:*** When initializing a connection, a new communication thread will be created using `std::thread` by default. A custom threading implementation can be used instead, by providing a callback function to the connection function.
+   * ***Note 2:*** When initializing a connection, a new communication thread will be created using `std::thread` by default. A custom threading implementation can be used by providing a callback function to the connection function.
 
    * ***Note 3:*** The connection status can be determined with : `NetImgui::IsConnected()` and `NetImgui::IsConnectionPending()`.
 
 ##### 3. [Send Texture]
  - Textures used by your **Dear ImGui** menus need to be forwarded to the **netImgui server** using `NetImgui::SendDataTexture()` *(otherwise, content using it will be invisible)*.
- - The Font texture is automatically forwarded to the **NetImgui Server** if the **Dear Imgui** Font data hasn't been cleared. Otherwise, you will need to manually send it before releasing the Font.
+ - The Font texture is automatically forwarded to the **NetImgui Server** if the **Dear Imgui** Font data hasn't been cleared (no call to `ImFontAtlas::ClearTexData()`). Otherwise, you will need to manually send it before releasing the Font.
  - Updating the textures can be done before or after establishing a connection to the **netImgui server**.
 
 ##### 4. [Step Draw] 
-In your codebase, replace calls to these functions :
+###### For Dear ImGui version 1.81+ 
+   * Nothing to do, **NetImgui** intercepts BeginFrame/Render automatically and works out of the box.
+
+###### For Dear ImGui version 1.80- or wanting FrameSkip support
+FrameSkip reduce cpu cost by only processing a new ImGui drawing when the Server is expecting a new frame. Without this, your application will draw the ImGui content and NetImgui will just drop the results.
+
+Replace these calls in your codebase:
    * `ImGui::NewFrame()` with `NetImgui::NewFrame()` 
    * `ImGui::Render()` / `ImGui::EndFrame()`  with `NetImGui::EndFrame()`  .
-   * ***Note 1 (Important):*** When remote drawing, we don't need to update the **Dear ImGui** content every frame. If your UI drawing code can handle skipping frames, let `NetImgui::NewFrame()` know and it will returns false when no refresh is expected. `NetImgui::IsDrawing()` can also be relied on to know about the status. This can reduce CPU usage of updating unused **Dear ImGui** content.
+   * ***Note 1 (Important):*** When remote drawing, we don't need to update the **Dear ImGui** content every frame. If your UI drawing code can handle skipping frames, let `NetImgui::NewFrame()` know you want FramSkip support and it will returns false without calling `ImGui::NewFrame()`, when no refresh is expected. `NetImgui::IsDrawing()` can also be relied on to know about the status. This can reduce CPU usage of updating unused **Dear ImGui** content.
 
    * ***Note 2:*** `NetImgui::IsDrawingRemote()` can be used to customize the content when drawing ***Dear ImGui*** content.
 
@@ -49,8 +57,25 @@ In your codebase, replace calls to these functions :
 
 #### 5. [Step Shutdown]
  In your program shutdown, add a call to : `NetImgui::Shutdown()`
- 
- ### FAQ
+
+### Reducing bandwidth
+  - The bandwidth amount between the Client / Server mostly depends on the complexity of the content
+  - It is not tied to the screen resolution.
+    - NetImgui sends the drawing data (vertex, index, drawcalls), not the rendering result.
+  - To control the bandwidth, the refresh rate can be adjusted on the Server Settings.
+  - By default, a data compression method is also enabled.
+    - Greatly reduce the bandwidth between Client/Server at a negligible cost on the Client
+    - Using Delta Compression. The draw data usually vary little from previous frame. Sending only the changed bytes produce great results at low overhead
+    - Highly dynamic UI content lower improvements
+    - A new sample (**SampleCompression**) demonstrate the use of data compression and its metrics
+      - At 30 Fps, data rate send from client goes from ~ **3400 KB/s** to ~ **22 KB/s** (~ **160x improvement !**)
+      - Since it depends on static content, moving around a Window reduce the benefits
+  - This data compression can be set on the Server Settings
+  - It is also possible to ignore the server setting and let the Client chose its preference.
+    - Use `NetImgui::GetCompressionMode` / `NetImgui::SetCompressionMode` to manage compression on the client.
+  - The sample 'SampleCompression' exist to see the effect of changing these settings.
+  
+### FAQ
   - A connection seems to be sucessfully established, but nothing is drawed on the Server :
    - A missing Font texture is the most likely cause.
    - Either avoid releasing the **Dear Imgui's** Font data by not calling `ImGui::GetIO().Fonts->ClearTexData()`.
