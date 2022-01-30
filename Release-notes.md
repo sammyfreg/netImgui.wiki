@@ -13,9 +13,9 @@
 ### Version 1.7.4
 (2022/01/30)
 - **API Changes**
-  - Removed the `bWait` parameter from` Shutdown()`
+  - Removed the `bWait` parameter from `Shutdown()`
       - Always wait for Shutdown completion before returning now
-      - This prevents multihread data release issues
+      - This prevents multithread data release issues
   - Added a `NETIMGUI_API` define prefix to functions exported in `NetImgui_Api.h`
       - Similar to `IMGUI_API`, allows library user to control dll import/export
       - Takes the same value as `IMGUI_API` by default
