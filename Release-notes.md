@@ -10,6 +10,13 @@
 - ~~Add copy/paste support~~
 - ~~Networking: Add support of client accepting connection from netImgui App~~
 
+### Version 1.7.5
+(2022/01/31)
+- **API Changes**
+  - None
+- **Bug fixes**
+  - NetImgui Server memory leak fix
+  
 ### Version 1.7.4
 (2022/01/30)
 - **API Changes**
