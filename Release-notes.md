@@ -10,6 +10,13 @@
 - ~~Add copy/paste support~~
 - ~~Networking: Add support of client accepting connection from netImgui App~~
 
+### Version 1.9
+(2023/05/04)
+- **API Changes**
+  - None
+- **Upgraded Dear ImGui support to 1.89.5**
+- **Various small changes and fixes**
+
 ### Version 1.8
 (2022/07/18)
 - **API Changes**
