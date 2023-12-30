@@ -1,10 +1,9 @@
 # Integration
 ### Setup
-1. Copy the sources files in `.\Code\Client\` to your codebase and add them to your build process. 
-1. _(Optional)_ Generate the code projects.
-   * Gives access to compiling your own NetImgui Server Application and various Samples.
-   * Call `.\Build\GenerateProject.bat` after downloading the sources from the ***NetImgui*** Git depot.
-   * **Note :** Outputed to `.\Build\projects\` and generate multiple solution for multiple Visual Studios versions.
+1. Add the downloaded sources files in `.\Code\Client\` to your codebase and build process. 
+1. _(Optional)_ Generate the Visual Studio solutions.
+   * Call `.\GenerateProject.bat` after downloading the sources from the ***NetImgui*** Git depot to generates Visual Studios solutions in `.\_projects\`.
+   * Gives access to compiling the NetImgui Server Application and various Samples.
 
 ### Integration
 1. Edit `NetImgui_Config.h` with the valid path to your **Dear ImGui** header files : `imgui.h` / `imgui_internal.h`.
@@ -14,13 +13,15 @@
    * Allows data exchange between the **NetImgui server** and your application using socket connection.
    * '*NetImgui_NetworkWin32.cpp*' can be used as a reference.
 
-**Note :** Every memory allocations done by **NetImgui Client** code are using the **Dear ImGui** allocator.
-**Note :** For user wanting to minimize changes to their project, by adding `#define NETIMGUI_IMPLEMENTATION` once, before `#include NetImgui_Api.h`, all needed source files will also be pulled into the current source file, for compilation.
+**Note :** Every memory allocations done in the **NetImgui Client** code uses the **Dear ImGui** allocator.
+**Note :** Users wanting to minimize changes to their project build process, `#define NETIMGUI_IMPLEMENTATION` can be added before `#include NetImgui_Api.h` to have this includes also pull the needed source files into the current source file. This should only happen in a single source file.
 
-### Changes to codebase
-Very few changes needed when displaying same local **Dear ImGui** content on the remote **NetImgui server**. 
+### Changes to library user codebase
+Very few changes are needed when displaying the same local **Dear ImGui** content on the remote **NetImgui server**. 
 
-**Note 1:** `vs20XX_netImgui_Sample.sln` offers a good example of integrating **NetImgui** to a codebase, '*SampleBasic.cpp*' source file in particular.
+**Note 1:** `vs20XX_netImgui_Sample.sln` offers good examples of **NetImgui** integration to a codebase
+  - The '*SampleBasic*' project in particular for small example.
+  - The '*SampleNoBackend*' project offers an even simpler integration example, without any local rendering supported.
 
 ##### 1. [Init] 
    * In your program startup, add a call to : `NetImgui::Startup()`
@@ -35,9 +36,9 @@ Very few changes needed when displaying same local **Dear ImGui** content on the
    * ***Note 3:*** The connection status can be determined with : `NetImgui::IsConnected()` and `NetImgui::IsConnectionPending()`.
 
 ##### 3. [Send Texture]
- - Textures used by your **Dear ImGui** menus need to be forwarded to the **netImgui server** using `NetImgui::SendDataTexture()` *(otherwise, content using it will be invisible)*.
+ - Textures used by your **Dear ImGui** menus need to be forwarded to the **NetImgui server** using `NetImgui::SendDataTexture()` *(otherwise, content using it will be invisible)*.
  - The Font texture is automatically forwarded to the **NetImgui Server** if the **Dear Imgui** Font data hasn't been cleared (no call to `ImFontAtlas::ClearTexData()`). Otherwise, you will need to manually send it before releasing the Font.
- - Updating the textures can be done before or after establishing a connection to the **netImgui server**.
+ - Updating the textures can be done before or after establishing a connection to the **NetImgui server**.
 
 ##### 4. [Step Draw] 
 ###### For Dear ImGui version 1.81+ 
