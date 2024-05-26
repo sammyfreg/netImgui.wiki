@@ -7,6 +7,18 @@
 - ~~Add compression to data between Client and Server~~
 - ~~Support of monitor DPI~~
 - ~~Add copy/paste support~~
+- ~~Support for connection takeover~~
+
+### Version 1.11
+(2024/05/26)
+- **API Changes**
+  - None
+- **Added Connection 'Take Over' support**
+  - When a **NetImgui Client** is already connected to a **NetImgui Server**, user of a second instance of a **NetImgui Server** now have the option of *Taking over* the connection.
+  - This is useful when the *Client Config* on a **NetImgui Server** is set to *Auto Connect* and a user on a second PC wish to still connect to the client.
+  - Users can enable the option *Block TakerOver* in their *Client Config* to prevent this possibility. 
+- **Various small changes and fixes**
+    - Tested **Dear ImGui** versions up to 1.90.6 and updated the **NetImgui Server** to it (docking branch).
 
 ### Version 1.10
 (2023/12/30)
