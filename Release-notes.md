@@ -9,6 +9,19 @@
 - ~~Add copy/paste support~~
 - ~~Support for connection takeover~~
 
+### Version 1.12
+(2024/12/08)
+- **API Changes**
+  - None
+- **Backend change**
+  - Networking protocol has been reworked
+  - If you are using our own networking layer, you will need to support changes made to *'DataReceive'* and *'DataSend'* and the addition of *'DataReceivePending'*
+  - This was done to drastically improve performances by using non-blocking sockets
+  - For more details, please look at the changes done to *NetImgui_NetworkWin32.cpp* or *NetImgui_NetworkUE4.cpp*
+  - ***Note:** The Posix network code has not been updated to new protocol yet, only Windows and UE4 have been done*
+- **Various small changes and fixes**
+    - Tested **Dear ImGui** versions up to 1.91.5 and updated the **NetImgui Server** to it (docking branch).
+
 ### Version 1.11
 (2024/05/26)
 - **API Changes**
